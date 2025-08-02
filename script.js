@@ -47,3 +47,81 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 });
+
+document.addEventListener('DOMContentLoaded', () => {
+    const addButton = document.getElementById('add-task-btn');
+    const taskInput = document.getElementById('task-input');
+    const taskList = document.getElementById('task-list');
+
+    // Load tasks from Local Storage when page loads
+    loadTasks();
+
+    // Function to add a task
+    function addTask(taskText, save = true) {
+        const taskItem = document.createElement('li');
+        taskItem.textContent = taskText;
+
+        const removeBtn = document.createElement('button');
+        removeBtn.textContent = "Remove";
+        removeBtn.className = 'remove-btn';
+
+        // When remove is clicked, delete task from DOM and Local Storage
+        removeBtn.onclick = function () {
+            taskList.removeChild(taskItem);
+            removeFromLocalStorage(taskText);
+        };
+
+        taskItem.appendChild(removeBtn);
+        taskList.appendChild(taskItem);
+
+        if (save) {
+            saveToLocalStorage(taskText);
+        }
+    }
+
+    // Add task when button is clicked
+    addButton.addEventListener('click', () => {
+        const taskText = taskInput.value.trim();
+        if (taskText === "") {
+            alert("Please enter a task.");
+            return;
+        }
+
+        addTask(taskText); // Add and save
+        taskInput.value = ""; // Clear input
+    });
+
+    // Add task when Enter key is pressed
+    taskInput.addEventListener('keypress', function (event) {
+        if (event.key === 'Enter') {
+            const taskText = taskInput.value.trim();
+            if (taskText === "") {
+                alert("Please enter a task.");
+                return;
+            }
+
+            addTask(taskText); // Add and save
+            taskInput.value = ""; // Clear input
+        }
+    });
+
+    // Save to Local Storage
+    function saveToLocalStorage(task) {
+        const tasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+        tasks.push(task);
+        localStorage.setItem('tasks', JSON.stringify(tasks));
+    }
+
+    // Remove from Local Storage
+    function removeFromLocalStorage(task) {
+        let tasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+        tasks = tasks.filter(t => t !== task); // Remove the matching task
+        localStorage.setItem('tasks', JSON.stringify(tasks));
+    }
+
+    // Load tasks from Local Storage
+    function loadTasks() {
+        const storedTasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+        storedTasks.forEach(taskText => addTask(taskText, false)); // Don’t save again
+    }
+});
